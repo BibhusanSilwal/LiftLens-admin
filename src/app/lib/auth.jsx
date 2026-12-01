@@ -21,6 +21,7 @@ export async function setToken(authToken){
       value: authToken,
       httpOnly: true, // Limits client-side JS access
       sameSite: "strict",
+      secure: process.env.NODE_ENV === "production",
       maxAge: TOKEN_AGE // 1 hour
     })
 }
@@ -32,6 +33,7 @@ export async function setRefreshToken(authRefreshToken){
       value: authRefreshToken,
       httpOnly: true, // Limits client-side JS access
       sameSite: "strict",
+      secure: process.env.NODE_ENV === "production",
       maxAge: TOKEN_AGE // 1 hour
     })
 }
@@ -49,6 +51,7 @@ export async function setUserType(userType){
       value: userType,
       httpOnly: false,
       sameSite: "strict",
+      secure: process.env.NODE_ENV === "production",
       maxAge: TOKEN_AGE
     })
 }
@@ -64,6 +67,7 @@ export async function setIsAdmin(isAdmin){
       value: String(isAdmin),
       httpOnly: false,
       sameSite: "strict",
+      secure: process.env.NODE_ENV === "production",
       maxAge: TOKEN_AGE
     })
 }
