@@ -34,7 +34,7 @@ export default function AnalyticsPage() {
       {!members ? (!error && <SkeletonPage />) : (
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <StatTile label={t('Active members')} value={members.active} detail={t('{frozen} frozen · {pending} awaiting payment', { frozen: members.frozen, pending: members.pending })} />
+            <StatTile label={t('Active members')} value={members.active} detail={t('{frozen} frozen, {pending} awaiting payment', { frozen: members.frozen, pending: members.pending })} />
             <StatTile label={t('New members')} value={members.new} detail={t('Joined in this range')} />
             <StatTile label={t('Renewal rate')} value={renewalRate == null ? '—' : `${Math.round(renewalRate * 100)}%`} detail={members.ended ? t('{renewed} of {ended} plans that ended were renewed', { renewed: members.renewed, ended: members.ended }) : t('No plans ended in this range')} tone={renewalRate == null ? undefined : renewalRate >= 0.6 ? 'good' : 'warn'} />
             <StatTile label={t('Churned')} value={members.churned} detail={t('Plan ended without renewing')} />

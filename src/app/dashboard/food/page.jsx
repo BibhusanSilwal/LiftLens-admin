@@ -494,7 +494,7 @@ export default function FoodDatabasePage() {
                       </div>
                       <div className="text-xs text-gray-400">
                         {SOURCE_LABEL[food.source] || food.source}
-                        {food.ingredients?.length ? ` · ${food.ingredients.length} ingredients` : ""}
+                        {food.ingredients?.length ? `, ${food.ingredients.length} ingredients` : ""}
                       </div>
                     </td>
                     <td className="py-3 px-4 text-sm text-gray-300">{food.cuisine || "—"}</td>

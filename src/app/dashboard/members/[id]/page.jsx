@@ -83,7 +83,7 @@ export default function MemberDetailPage() {
           <CardContent className="grid gap-4 text-sm sm:grid-cols-2">
             <p className="break-all"><Mail className="mr-2 inline h-4 w-4 text-orange-400" />{member.email || '—'}</p>
             <p><Phone className="mr-2 inline h-4 w-4 text-orange-400" />{member.phone || '—'}</p>
-            <p><UserRound className="mr-2 inline h-4 w-4 text-orange-400" />{member.gender === 'M' ? t('Male') : member.gender === 'F' ? t('Female') : '—'}{member.age ? ` · ${t('{age} yrs', { age: member.age })}` : ''}</p>
+            <p><UserRound className="mr-2 inline h-4 w-4 text-orange-400" />{member.gender === 'M' ? t('Male') : member.gender === 'F' ? t('Female') : '—'}{member.age ? `, ${t('{age} yrs', { age: member.age })}` : ''}</p>
             <p><CalendarDays className="mr-2 inline h-4 w-4 text-orange-400" />{t('Born {date}', { date: formatDate(member.date_of_birth) })}</p>
             <p className="text-gray-400">{t('Member since {date}', { date: formatDate(member.joined_at) })}</p>
           </CardContent>
@@ -96,7 +96,7 @@ export default function MemberDetailPage() {
               <div key={contact.id}>
                 <p className="font-medium">{contact.name}{contact.is_primary && <span className="ml-2 rounded bg-orange-500/20 px-1.5 py-0.5 text-[10px] uppercase">{t('Primary')}</span>}</p>
                 <a href={`tel:${contact.phone}`} className="text-orange-300 hover:underline">{contact.phone}</a>
-                {contact.relationship && <span className="text-orange-200/70"> · {contact.relationship}</span>}
+                {contact.relationship && <span className="text-orange-200/70">, {contact.relationship}</span>}
               </div>
             )) : <p>{t('No emergency contacts on file.')}</p>}
           </CardContent>

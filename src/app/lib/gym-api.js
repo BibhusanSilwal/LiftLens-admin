@@ -31,6 +31,30 @@ export function postJson(gymId, path, body, method = 'POST', { idempotencyKey } 
   });
 }
 
+/**
+ * Upload one image to a gym endpoint as multipart (field `file`), e.g. `/logo`, `/photos`,
+ * `/events/{id}/cover`. The server stores it in Cloudinary and returns the updated record.
+ */
+export async function uploadImage(gymId, path, file, fields = {}) {
+  if (!gymId) throw new Error('No gym selected');
+  const form = new FormData();
+  form.append('file', file);
+  Object.entries(fields).forEach(([key, value]) => form.append(key, value));
+  // No Content-Type header: the browser sets the multipart boundary itself.
+  const response = await fetch(`/api/v1/gyms/${gymId}${path}`, { method: 'POST', body: form, cache: 'no-store' });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error(data.detail || data.message || 'Upload failed');
+    Object.assign(error, { status: response.status, code: data.code, details: data.details });
+    throw error;
+  }
+  return data;
+}
+
+/** Images the server accepts (it checks again): JPG, PNG, WebP, HEIC up to 8 MB. */
+export const IMAGE_ACCEPT = 'image/jpeg,image/png,image/webp,image/heic,image/heif';
+export const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+
 function newIdempotencyKey() {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID();
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;

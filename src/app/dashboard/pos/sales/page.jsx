@@ -107,7 +107,7 @@ function RegisterCard({ gymId, register, canSeeHistory, onChange }) {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[420px] text-left text-sm">
               <thead className="border-b border-white/10 text-xs uppercase text-gray-500"><tr><th className="px-5 py-3">{t('Shift')}</th><th className="px-5 py-3">{t('Expected')}</th><th className="px-5 py-3">{t('Counted')}</th><th className="px-5 py-3">{t('Difference')}</th></tr></thead>
-              <tbody className="divide-y divide-white/5">{register.history.map((s) => <tr key={s.id}><td className="px-5 py-3 text-gray-300">{formatDateTime(s.opened_at)} → {formatDateTime(s.closed_at)}<span className="block text-xs text-gray-500">{s.closed_by}{s.note ? ` · ${s.note}` : ''}</span></td><td className="px-5 py-3">{formatMoney(s.expected_cash)}</td><td className="px-5 py-3">{formatMoney(s.counted_cash)}</td><td className={`px-5 py-3 ${s.difference.amount_minor === 0 ? 'text-green-300' : 'text-orange-300'}`}>{formatMoney(s.difference)}</td></tr>)}</tbody>
+              <tbody className="divide-y divide-white/5">{register.history.map((s) => <tr key={s.id}><td className="px-5 py-3 text-gray-300">{formatDateTime(s.opened_at)} → {formatDateTime(s.closed_at)}<span className="block text-xs text-gray-500">{s.closed_by}{s.note ? `, ${s.note}` : ''}</span></td><td className="px-5 py-3">{formatMoney(s.expected_cash)}</td><td className="px-5 py-3">{formatMoney(s.counted_cash)}</td><td className={`px-5 py-3 ${s.difference.amount_minor === 0 ? 'text-green-300' : 'text-orange-300'}`}>{formatMoney(s.difference)}</td></tr>)}</tbody>
             </table>
           </div>
         </Card>
@@ -149,7 +149,7 @@ export default function SalesPage() {
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="w-48"><DateTimeInput type="date" required value={day} max={today} aria-label={t('Day')} onChange={(e) => { if (e.target.value) { setSales(null); setDay(e.target.value); } }} className="mt-0" /></div>
-            {sales ? <p className="text-sm text-gray-400">{t('{count} sale(s) · net {amount}', { count: results.length, amount: formatMoney({ amount_minor: takings, currency }) })}{!can('pos.history.all') && ` ${t('(your sales)')}`}</p> : <Skeleton className="h-4 w-40" />}
+            {sales ? <p className="text-sm text-gray-400">{t('{count} sale(s), net {amount}', { count: results.length, amount: formatMoney({ amount_minor: takings, currency }) })}{!can('pos.history.all') && ` ${t('(your sales)')}`}</p> : <Skeleton className="h-4 w-40" />}
           </div>
           <Card className="overflow-hidden border-white/10 bg-[#151515]">
             <div className="overflow-x-auto">
@@ -158,7 +158,7 @@ export default function SalesPage() {
                 <tbody className="divide-y divide-white/5">
                   {!sales ? <SkeletonRows rows={4} cols={5} /> : !results.length ? <tr><td colSpan="5" className="px-5 py-6 text-center text-gray-500">{t('No sales on this day.')}</td></tr> : results.map((sale) => (
                     <tr key={sale.id}>
-                      <td className="px-5 py-3"><p className="font-mono text-xs">{sale.receipt_no}</p><p className="text-xs text-gray-500">{formatDateTime(sale.created_at)}{sale.member ? ` · ${sale.member.full_name}` : ''}</p></td>
+                      <td className="px-5 py-3"><p className="font-mono text-xs">{sale.receipt_no}</p><p className="text-xs text-gray-500">{formatDateTime(sale.created_at)}{sale.member ? `, ${sale.member.full_name}` : ''}</p></td>
                       <td className="px-5 py-3 text-gray-300">{sale.items.map((i) => `${i.quantity}× ${i.name}`).join(', ')}</td>
                       <td className="px-5 py-3"><span className={STATUS[sale.status]}>{formatMoney(sale.total)}</span>{sale.refunded.amount_minor > 0 && <span className="block text-xs text-red-300">−{formatMoney(sale.refunded)}</span>}</td>
                       <td className="px-5 py-3 text-xs text-gray-400">{sale.tenders.map((tender) => t(METHOD_LABELS[tender.method] || tender.method)).join(' + ')}</td>
