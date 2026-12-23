@@ -18,7 +18,7 @@ function Receipt({ sale, gymName, tendered, onClose }) {
     <Modal title={t('Sale complete')} description={t('Receipt {receipt}', { receipt: sale.receipt_no })} onClose={onClose}
       footer={<><Button variant="outline" onClick={() => window.print()}><Printer className="mr-1 h-4 w-4" />{t('Print')}</Button><Button onClick={onClose} className="bg-orange-500 text-black hover:bg-orange-400">{t('New sale')}</Button></>}>
       <div className="print-receipt space-y-3 font-mono text-sm">
-        <div className="text-center"><p className="font-bold">{gymName}</p><p className="text-xs text-gray-400">{formatDateTime(sale.created_at)} · {sale.receipt_no}</p>{sale.member && <p className="text-xs text-gray-400">{sale.member.full_name}</p>}</div>
+        <div className="text-center"><p className="font-bold">{gymName}</p><p className="text-xs text-gray-400">{formatDateTime(sale.created_at)}, {sale.receipt_no}</p>{sale.member && <p className="text-xs text-gray-400">{sale.member.full_name}</p>}</div>
         <div className="border-y border-dashed border-white/20 py-2">
           {sale.items.map((item) => <div key={item.id} className="flex justify-between gap-3"><span>{item.quantity} × {item.name}</span><span>{formatMoney(item.line_total)}</span></div>)}
         </div>
@@ -219,7 +219,7 @@ export default function PosSellPage() {
               </div>
             )}
             <Button onClick={complete} disabled={busy || !items.length || Boolean(quote.error) || !shown} className="h-12 w-full bg-orange-500 text-base font-semibold text-black hover:bg-orange-400">
-              {busy ? t('Completing…') : shown ? t('Complete sale · {amount}', { amount: formatMoney(shown.total_due) }) : t('Complete sale')}
+              {busy ? t('Completing…') : shown ? t('Complete sale, {amount}', { amount: formatMoney(shown.total_due) }) : t('Complete sale')}
             </Button>
           </div>
         </Card>

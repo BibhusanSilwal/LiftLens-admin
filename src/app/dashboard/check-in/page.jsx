@@ -66,7 +66,7 @@ function RotatingQr({ gymId, onCount }) {
         {image ? <img src={image} alt={t('Check-in QR code')} className="h-full w-full" /> : <div className="skeleton h-full w-full rounded-xl !bg-gray-200" />}
       </div>
       <div className="mt-4 h-1.5 w-full max-w-[22rem] overflow-hidden rounded-full bg-gray-200"><div className="h-full bg-orange-500 transition-[width] duration-1000 ease-linear" style={{ width: `${progress}%` }} /></div>
-      <p className="mt-2 text-center text-xs text-gray-500">{error ? <span className="text-red-600">{error}</span> : t('New code in {seconds}s · Gyms tab → Check in / out', { seconds: secondsLeft })}</p>
+      <p className="mt-2 text-center text-xs text-gray-500">{error ? <span className="text-red-600">{error}</span> : t('New code in {seconds}s, Gyms tab → Check in / out', { seconds: secondsLeft })}</p>
       <Button variant="outline" size="sm" onClick={fullscreen} className="mt-4 border-gray-300 text-gray-700 hover:bg-gray-100 [:fullscreen_&]:hidden"><Maximize2 className="mr-1 h-4 w-4" />{t('Full screen')}</Button>
     </div>
   );
@@ -165,7 +165,7 @@ export default function CheckInPage() {
               <ul className="mt-2 divide-y divide-white/5 rounded-lg border border-white/10">
                 {visibleMatches.map((member) => (
                   <li key={member.user_id} className="flex flex-wrap items-center justify-between gap-3 px-3 py-2 text-sm">
-                    <div className="min-w-0"><p className="truncate">{member.full_name}</p><p className="text-xs text-gray-500">{member.subscription?.plan?.name || t('No plan')} · {t(STANDING_STYLES[member.standing]?.[0] || member.standing)}</p></div>
+                    <div className="min-w-0"><p className="truncate">{member.full_name}</p><p className="text-xs text-gray-500">{member.subscription?.plan?.name || t('No plan')}, {t(STANDING_STYLES[member.standing]?.[0] || member.standing)}</p></div>
                     {insideIds.has(member.user_id)
                       ? <Button size="sm" variant="outline" onClick={() => act(member.user_id, 'out', member.full_name)}><LogOut className="mr-1 h-3.5 w-3.5" />{t('Check out')}</Button>
                       : <Button size="sm" onClick={() => act(member.user_id, 'in', member.full_name)} className="bg-orange-500 text-black hover:bg-orange-400"><LogIn className="mr-1 h-3.5 w-3.5" />{t('Check in')}</Button>}
@@ -182,7 +182,7 @@ export default function CheckInPage() {
               <ul className="mt-3 max-h-[28rem] divide-y divide-white/5 overflow-y-auto">
                 {live.results.map((record) => (
                   <li key={record.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-                    <div className="min-w-0"><p className="truncate">{record.member.full_name}</p><p className="text-xs text-gray-500">{t('In at {time}', { time: timeOnly(record.check_in_at) })} · {since(record.check_in_at, now)}{record.check_in_method === 'manual' ? ` · ${t('desk')}` : ''}</p></div>
+                    <div className="min-w-0"><p className="truncate">{record.member.full_name}</p><p className="text-xs text-gray-500">{t('In at {time}', { time: timeOnly(record.check_in_at) })}, {since(record.check_in_at, now)}{record.check_in_method === 'manual' ? `, ${t('desk')}` : ''}</p></div>
                     <Button size="sm" variant="outline" onClick={() => act(record.member.id, 'out', record.member.full_name)}><LogOut className="mr-1 h-3.5 w-3.5" />{t('Out')}</Button>
                   </li>
                 ))}

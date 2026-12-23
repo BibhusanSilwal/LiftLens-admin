@@ -40,7 +40,7 @@ export function RecentVisits({ gymId, userId }) {
             {data.results.slice(0, 10).map((record) => (
               <li key={record.id} className="flex flex-wrap justify-between gap-x-3 gap-y-1 py-2">
                 <span>{when(record.check_in_at)}</span>
-                <span className="text-gray-400">{record.is_open ? <span className="text-green-300">{t('In the gym')}</span> : t('left {time} · {duration}', { time: timeOnly(record.check_out_at), duration: duration(record.duration_minutes) })}</span>
+                <span className="text-gray-400">{record.is_open ? <span className="text-green-300">{t('In the gym')}</span> : t('left {time}, {duration}', { time: timeOnly(record.check_out_at), duration: duration(record.duration_minutes) })}</span>
               </li>
             ))}
           </ul>

@@ -219,7 +219,7 @@ export default function GymsPage() {
         <div>
           <p className="text-sm text-orange-400">Platform administration</p>
           <h1 className="mt-1 text-3xl font-semibold">Gyms</h1>
-          <p className="mt-1 text-sm text-gray-400">{gyms.length} gyms · {counts.approved || 0} approved · {counts.pending || 0} pending · {counts.suspended || 0} suspended</p>
+          <p className="mt-1 text-sm text-gray-400">{gyms.length} gyms, {counts.approved || 0} approved, {counts.pending || 0} pending, {counts.suspended || 0} suspended</p>
         </div>
         <Button onClick={() => setEditing('new')} className="bg-orange-500 text-black hover:bg-orange-400"><Plus className="mr-1 h-4 w-4" />New gym</Button>
       </div>

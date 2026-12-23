@@ -143,7 +143,7 @@ function MembersView() {
                       <td className="px-5 py-4">
                         <Link className="font-medium hover:text-orange-400" href={`/dashboard/members/${member.user_id}`}>{member.full_name}</Link>
                         {!member.profile_complete && <AlertTriangle className="ml-2 inline h-3.5 w-3.5 text-orange-400" aria-label={t('Missing phone or emergency contact')} />}
-                        <p className="text-xs text-gray-500">{member.email}{member.phone ? ` · ${member.phone}` : ''}</p>
+                        <p className="text-xs text-gray-500">{member.email}{member.phone ? `, ${member.phone}` : ''}</p>
                       </td>
                       <td className="px-5 py-4 text-gray-300">{sub?.plan?.name || '—'}</td>
                       <td className="px-5 py-4"><StandingBadge standing={member.standing} /></td>

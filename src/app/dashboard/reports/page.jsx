@@ -51,7 +51,7 @@ export default function ReportsPage() {
       {!revenue ? (!error && <SkeletonPage />) : (
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <StatTile label={t('Net revenue')} value={formatMoney(revenue.net)} detail={t('{gross} received · {refunds} refunded', { gross: formatMoney(revenue.gross), refunds: formatMoney(revenue.refunds) })} />
+            <StatTile label={t('Net revenue')} value={formatMoney(revenue.net)} detail={t('{gross} received, {refunds} refunded', { gross: formatMoney(revenue.gross), refunds: formatMoney(revenue.refunds) })} />
             <StatTile label={t('Monthly run-rate')} value={formatMoney(revenue.monthly_run_rate)} detail={t('Active plans, priced per 30 days')} />
             <StatTile label={t('Outstanding')} value={formatMoney(revenue.outstanding)} detail={t('Unpaid balances on current plans')} tone={revenue.outstanding.amount_minor > 0 ? 'warn' : undefined} />
             <StatTile label={t('Payments')} value={revenue.payments} detail={range.preset ? t('in the last {count} days', { count: range.preset }) : t('in the selected range')} />

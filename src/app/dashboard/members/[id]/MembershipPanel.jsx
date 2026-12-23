@@ -154,7 +154,7 @@ function SellDialog({ gymId, userId, plans, current, credit, canDiscount, onClos
     <Modal title={isRenewal ? t('Renew membership') : t('Sell a plan')} description={isRenewal ? t('Starts the day after the current period ends ({date}) unless you pick a date.', { date: formatDate(addDays(current.end_date, 1)) }) : t('Starts today unless you pick a date. Unpaid plans stay "awaiting payment".')} onClose={onClose} size="max-w-2xl">
       <form onSubmit={submit} className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-3">
-          <FormField label={t('Plan')} className="sm:col-span-2"><select className={inputClass} value={planId} onChange={(e) => choosePlan(e.target.value)}>{plans.map((p) => <option key={p.id} value={p.id}>{p.name} · {formatMoney(p.price)} · {t('{count} days', { count: p.duration_days })}</option>)}</select></FormField>
+          <FormField label={t('Plan')} className="sm:col-span-2"><select className={inputClass} value={planId} onChange={(e) => choosePlan(e.target.value)}>{plans.map((p) => <option key={p.id} value={p.id}>{p.name}, {formatMoney(p.price)}, {t('{count} days', { count: p.duration_days })}</option>)}</select></FormField>
           <FormField label={t('Start date')} hint={t('Blank = automatic')}><DateTimeInput type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} /></FormField>
         </div>
         <FormField label={t('Price (NPR)')} hint={canDiscount ? t("Change for a custom price (automatic discounts then don't apply)") : t('Only owners can change the price')}><input inputMode="decimal" disabled={!canDiscount} className={inputClass} value={price} onChange={(e) => { setPrice(e.target.value); setAmountEdited(false); }} /></FormField>
@@ -256,7 +256,7 @@ function FreezeDialog({ gymId, sub, onClose, onDone }) {
   const days = Math.round((new Date(until) - new Date(from)) / 86400000);
   const submit = (event) => run(event, () => postJson(gymId, `/subscriptions/${sub.id}/freeze`, { from_date: from, until, reason }), t('Membership frozen'));
   return (
-    <Modal title={t('Freeze membership')} description={t('{left} of {allowed} freeze days left · {count} freeze(s) left this period.', { left, allowed: sub.freeze_days_allowed, count: Math.max(0, sub.freezes_allowed - sub.freeze_count) })} onClose={onClose}>
+    <Modal title={t('Freeze membership')} description={t('{left} of {allowed} freeze days left, {count} freeze(s) left this period.', { left, allowed: sub.freeze_days_allowed, count: Math.max(0, sub.freezes_allowed - sub.freeze_count) })} onClose={onClose}>
       <form onSubmit={submit} className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField label={t('Freeze from')}><DateTimeInput type="date" required min={today} value={from} onChange={(e) => setFrom(e.target.value)} /></FormField>
@@ -283,7 +283,7 @@ function ChangePlanDialog({ gymId, sub, plans, onClose, onDone }) {
     <Modal title={t('Upgrade or downgrade')} description={t('The new plan starts today. The unused, paid part of the current plan is credited and applied to the new one; anything left over stays as store credit.')} onClose={onClose} size="max-w-2xl">
       {!options.length ? <p className="text-sm text-gray-400">{t('There are no other active plans.')}</p> : (
         <form onSubmit={submit} className="space-y-4">
-          <FormField label={t('New plan')}><select className={inputClass} value={planId} onChange={(e) => setPlanId(e.target.value)}>{options.map((p) => <option key={p.id} value={p.id}>{p.name} · {formatMoney(p.price)} · {t('{count} days', { count: p.duration_days })}</option>)}</select></FormField>
+          <FormField label={t('New plan')}><select className={inputClass} value={planId} onChange={(e) => setPlanId(e.target.value)}>{options.map((p) => <option key={p.id} value={p.id}>{p.name}, {formatMoney(p.price)}, {t('{count} days', { count: p.duration_days })}</option>)}</select></FormField>
           <PaymentFields values={payment} onChange={setPayment} label={t('Extra payment now (optional)')} />
           <FormField label={t('Note (optional)')}><input className={inputClass} value={reason} onChange={(e) => setReason(e.target.value)} /></FormField>
           <ErrorNote message={error} />
@@ -383,7 +383,7 @@ export function MembershipPanel({ gymId, userId, initialDialog = null }) {
                 <div className="flex flex-wrap items-center gap-3"><p className="text-lg font-semibold">{sub.plan.name}</p><StandingBadge standing={sub.standing} /></div>
                 <p className="mt-1 text-gray-400">{formatDate(sub.start_date)} → {formatDate(sub.end_date)}</p>
                 {sub.frozen_until && <p className="mt-1 text-cyan-300">{t('Frozen {from} – back on {until}', { from: formatDate(sub.frozen_from), until: formatDate(sub.frozen_until) })}</p>}
-                {sub.cancel_at_period_end && <p className="mt-1 text-orange-300">{t('Cancels at period end')}{sub.cancel_reason ? ` · ${sub.cancel_reason}` : ''}</p>}
+                {sub.cancel_at_period_end && <p className="mt-1 text-orange-300">{t('Cancels at period end')}{sub.cancel_reason ? `, ${sub.cancel_reason}` : ''}</p>}
               </div>
               <div><p className="text-xs uppercase text-gray-500">{t('Days left')}</p><p className="text-2xl font-semibold">{['active', 'frozen'].includes(sub.status) ? sub.days_remaining : '—'}</p><p className="text-xs text-gray-500">{t('of {total}', { total: sub.total_days })}</p></div>
               <div><p className="text-xs uppercase text-gray-500">{t('Paid')}</p><p className="text-lg">{formatMoney(sub.amount_paid)}</p>{sub.balance_due.amount_minor > 0 && <p className="text-yellow-300">{t('{amount} due', { amount: formatMoney(sub.balance_due) })}</p>}</div>
@@ -411,9 +411,9 @@ export function MembershipPanel({ gymId, userId, initialDialog = null }) {
               <ol className="space-y-3 text-sm">
                 {data.events.slice(0, 20).map((event) => (
                   <li key={event.id} className="border-l-2 border-white/10 pl-3">
-                    <p><span className="font-medium">{t(event.label)}</span>{event.days_delta ? <span className="text-gray-400"> · {t('{count} days', { count: `${event.days_delta > 0 ? '+' : ''}${event.days_delta}` })}</span> : null}{event.new_end_date && event.type !== 'created' ? <span className="text-gray-400"> · {t('ends {date}', { date: formatDate(event.new_end_date) })}</span> : null}</p>
+                    <p><span className="font-medium">{t(event.label)}</span>{event.days_delta ? <span className="text-gray-400">, {t('{count} days', { count: `${event.days_delta > 0 ? '+' : ''}${event.days_delta}` })}</span> : null}{event.new_end_date && event.type !== 'created' ? <span className="text-gray-400">, {t('ends {date}', { date: formatDate(event.new_end_date) })}</span> : null}</p>
                     {event.note && <p className="break-words text-gray-400">{event.note}</p>}
-                    <p className="text-xs text-gray-600">{formatDateTime(event.created_at)} · {event.actor}</p>
+                    <p className="text-xs text-gray-600">{formatDateTime(event.created_at)}, {event.actor}</p>
                   </li>
                 ))}
               </ol>
@@ -427,7 +427,7 @@ export function MembershipPanel({ gymId, userId, initialDialog = null }) {
             {!data.payments.length ? <p className="text-sm text-gray-400">{can('payments.record') ? t('No payments yet.') : t("You don't have access to payments.")}</p> : (
               <table className="w-full text-sm"><tbody className="divide-y divide-white/5">
                 {data.payments.map((payment) => (
-                  <tr key={payment.id}><td className="py-2"><p>{formatMoney(payment.amount)}{payment.refunded.amount_minor > 0 && <span className="ml-1 text-xs text-red-300">−{formatMoney(payment.refunded)}</span>}</p><p className="text-xs text-gray-500">{payment.receipt_no} · {t(METHOD_LABELS[payment.method] || payment.method)}{payment.plan_name ? ` · ${payment.plan_name}` : ''}</p></td><td className="py-2 text-right text-xs text-gray-500">{formatDateTime(payment.created_at)}</td></tr>
+                  <tr key={payment.id}><td className="py-2"><p>{formatMoney(payment.amount)}{payment.refunded.amount_minor > 0 && <span className="ml-1 text-xs text-red-300">−{formatMoney(payment.refunded)}</span>}</p><p className="text-xs text-gray-500">{payment.receipt_no}, {t(METHOD_LABELS[payment.method] || payment.method)}{payment.plan_name ? `, ${payment.plan_name}` : ''}</p></td><td className="py-2 text-right text-xs text-gray-500">{formatDateTime(payment.created_at)}</td></tr>
                 ))}
               </tbody></table>
             )}

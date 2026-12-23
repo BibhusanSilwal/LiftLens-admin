@@ -39,7 +39,7 @@ function describe(promo, t) {
     : promo.kind === 'fixed' ? t('{amount} off', { amount: formatMoney({ ...promo.min_amount, amount_minor: promo.value }) })
     : t('+{count} bonus days', { count: promo.value });
   const where = promo.applies_to === 'both' ? t('memberships & sales') : promo.applies_to === 'pos' ? t('front-desk sales') : t('memberships');
-  return `${what} · ${where}`;
+  return `${what}, ${where}`;
 }
 
 // ─── Promotions ─────────────────────────────────────────────
@@ -253,7 +253,7 @@ function GiftCardsTab({ gymId, canManage }) {
         <form onSubmit={search} className="flex gap-2"><div className="relative min-w-0 flex-1"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" /><input value={lookup} onChange={(e) => setLookup(e.target.value)} placeholder="GC-XXXX-XXXX" className="w-full rounded-lg border border-white/10 bg-[#151515] py-2 pl-10 pr-3 font-mono text-sm uppercase" /></div><Button type="submit" variant="outline">{t('Check balance')}</Button></form>
         <Button onClick={() => setAdding(true)} className="bg-orange-500 text-black hover:bg-orange-400"><Gift className="mr-1 h-4 w-4" />{t('New gift card')}</Button>
       </div>
-      {found && <Card className="border-orange-500/40 bg-orange-950/20 p-4 text-sm"><span className="font-mono text-orange-200">{found.code}</span> · {t('balance')} <span className="font-semibold">{formatMoney(found.balance)}</span> {t('of {amount}', { amount: formatMoney(found.initial) })} · <Badge state={found.status} />{found.expires_at && <span className="text-gray-400"> · {t('expires {date}', { date: formatDate(found.expires_at) })}</span>}</Card>}
+      {found && <Card className="border-orange-500/40 bg-orange-950/20 p-4 text-sm"><span className="font-mono text-orange-200">{found.code}</span>, {t('balance')} <span className="font-semibold">{formatMoney(found.balance)}</span> {t('of {amount}', { amount: formatMoney(found.initial) })}, <Badge state={found.status} />{found.expires_at && <span className="text-gray-400">, {t('expires {date}', { date: formatDate(found.expires_at) })}</span>}</Card>}
       {data ? <p className="text-sm text-gray-400">{t('Unspent balance on active cards:')} <span className="text-white">{formatMoney(data.outstanding)}</span></p> : <Skeleton className="h-4 w-64" />}
       <Card className="overflow-hidden border-white/10 bg-[#151515]">
         <div className="overflow-x-auto">

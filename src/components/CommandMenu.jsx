@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Command } from 'cmdk';
 import * as Dialog from '@radix-ui/react-dialog';
-import { Megaphone, QrCode, Search, ShoppingCart, User, UserPlus } from 'lucide-react';
+import { CalendarDays, Megaphone, QrCode, Search, ShoppingCart, User, UserPlus } from 'lucide-react';
 import { useCapabilities } from '../app/dashboard/CapabilityProvider';
 import { gymFetch, useGymId } from '../app/lib/gym-api';
 import { navSections } from './Sidebar';
@@ -31,6 +31,7 @@ const ACTIONS = [
   { label: 'Check in a member', href: '/dashboard/check-in', icon: QrCode, capability: 'attendance.manage', keys: ['G', 'C'] },
   { label: 'Add member', href: '/dashboard/members?add=1', icon: UserPlus, capability: 'members.manage' },
   { label: 'Post a notice', href: '/dashboard/notices', icon: Megaphone, capability: 'notices.manage' },
+  { label: 'Plan an event', href: '/dashboard/events', icon: CalendarDays, capability: 'notices.manage' },
 ];
 
 const SHORTCUT_KEYS = { '/dashboard/today': ['G', 'T'], '/dashboard/members': ['G', 'M'] };
@@ -149,7 +150,7 @@ export function CommandMenu() {
             {shownMembers.map((member) => (
               <Command.Item key={member.user_id} value={`member:${member.user_id}`} onSelect={() => go(`/dashboard/members/${member.user_id}`)} className={itemClass}>
                 <User className="h-4 w-4 shrink-0 text-gray-500" />
-                <span className="min-w-0 truncate">{member.full_name}<span className="ml-2 text-xs text-gray-500">{member.email}{member.phone ? ` · ${member.phone}` : ''}</span></span>
+                <span className="min-w-0 truncate">{member.full_name}<span className="ml-2 text-xs text-gray-500">{member.email}{member.phone ? `, ${member.phone}` : ''}</span></span>
               </Command.Item>
             ))}
           </Command.Group>

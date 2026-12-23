@@ -83,7 +83,7 @@ export default function PublicJoinPage() {
           <div className="mt-6 rounded-xl border border-white/10 p-4 text-left">
             <p className="font-medium">{plan.name}</p>
             <p className="mt-1 text-sm text-gray-400">
-              {plan.duration_days} days · {plan.price.currency} {(plan.price.amount_minor / 100).toLocaleString()}
+              {plan.duration_days} days, {plan.price.currency} {(plan.price.amount_minor / 100).toLocaleString()}
             </p>
           </div>
         )}

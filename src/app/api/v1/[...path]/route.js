@@ -14,13 +14,17 @@ async function proxy(request, context) {
   const { path } = await context.params;
   const target = `${API_BASE_URL}/v1/${path.map(encodeURIComponent).join('/')}${new URL(request.url).search}`;
   const idempotencyKey = request.headers.get('idempotency-key');
+  // Image uploads (logo, gym and event photos) are multipart: pass the bytes and the
+  // boundary through untouched. Everything else is JSON.
+  const incomingType = request.headers.get('content-type') || '';
+  const isMultipart = incomingType.startsWith('multipart/form-data');
   const headers = {
-    'Content-Type': 'application/json',
+    'Content-Type': isMultipart ? incomingType : 'application/json',
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
   };
   const hasBody = !['GET', 'HEAD'].includes(request.method);
-  const body = hasBody ? await request.text() : undefined;
+  const body = !hasBody ? undefined : isMultipart ? Buffer.from(await request.arrayBuffer()) : await request.text();
   const response = await fetch(target, {
     method: request.method,
     headers,

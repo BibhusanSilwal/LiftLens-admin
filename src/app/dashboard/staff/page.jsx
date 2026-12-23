@@ -106,7 +106,7 @@ function PermissionsDialog({ gymId, person, meta, isOwner, onClose, onSaved }) {
             return (
               <label key={key} className={`flex items-start gap-2 text-sm ${locked ? 'opacity-50' : ''}`}>
                 <input type="checkbox" className="mt-0.5 accent-orange-500" disabled={locked} checked={caps.has(key)} onChange={() => toggle(key)} />
-                <span>{t(label)}{defaults.has(key) !== caps.has(key) && <span className="ml-1 text-xs text-orange-300">({caps.has(key) ? t('extra') : t('removed')})</span>}{ownerOnly && <span className="ml-1 text-xs text-gray-500">· {t('owner only')}</span>}</span>
+                <span>{t(label)}{defaults.has(key) !== caps.has(key) && <span className="ml-1 text-xs text-orange-300">({caps.has(key) ? t('extra') : t('removed')})</span>}{ownerOnly && <span className="ml-1 text-xs text-gray-500">({t('owner only')})</span>}</span>
               </label>
             );
           })}

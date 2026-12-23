@@ -108,7 +108,7 @@ export default function PaymentsPage() {
       {error && <p className="text-sm text-red-300">{error}</p>}
       {!totals ? (!error && <SkeletonStats count={2} />) : (
         <div className="grid gap-4 sm:grid-cols-3">
-          <Card className="border-white/10 bg-[#151515] p-5"><p className="text-sm text-gray-400">{t('Net received')}</p><p className="mt-1 text-3xl font-semibold">{formatMoney(totals.net)}</p><p className="mt-1 text-xs text-gray-500">{t('{gross} taken · {refunded} refunded', { gross: formatMoney(totals.gross), refunded: formatMoney(totals.refunded) })}</p></Card>
+          <Card className="border-white/10 bg-[#151515] p-5"><p className="text-sm text-gray-400">{t('Net received')}</p><p className="mt-1 text-3xl font-semibold">{formatMoney(totals.net)}</p><p className="mt-1 text-xs text-gray-500">{t('{gross} taken, {refunded} refunded', { gross: formatMoney(totals.gross), refunded: formatMoney(totals.refunded) })}</p></Card>
           <Card className="border-white/10 bg-[#151515] p-5 sm:col-span-2"><p className="text-sm text-gray-400">{t('By method')}</p><div className="mt-2 flex flex-wrap gap-x-6 gap-y-2">{Object.keys(totals.by_method).length ? Object.entries(totals.by_method).map(([key, value]) => <div key={key}><p className="text-xs text-gray-500">{t(METHOD_LABELS[key] || key)}</p><p className="font-medium">{formatMoney(value)}</p></div>) : <p className="text-sm text-gray-500">{t('No payments in this range.')}</p>}</div><p className="mt-3 text-xs text-gray-600">{t('Store credit is excluded from takings because it moves money already received.')}</p></Card>
         </div>
       )}

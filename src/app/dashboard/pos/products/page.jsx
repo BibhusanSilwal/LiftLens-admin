@@ -145,7 +145,7 @@ export default function ProductsPage() {
                     <td className="px-5 py-3 text-gray-400">{p.category || '—'}</td>
                     <td className="px-5 py-3">{formatMoney(p.price)}</td>
                     <td className="px-5 py-3 text-gray-400">{margin == null ? '—' : `${margin}%`}</td>
-                    <td className="px-5 py-3">{p.track_stock ? <span className={p.low_stock ? 'font-medium text-orange-300' : ''}>{p.stock_qty}{p.low_stock ? ` · ${t('low')}` : ''}</span> : <span className="text-gray-500">{t('Not tracked')}</span>}</td>
+                    <td className="px-5 py-3">{p.track_stock ? <span className={p.low_stock ? 'font-medium text-orange-300' : ''}>{p.stock_qty}{p.low_stock ? `, ${t('low')}` : ''}</span> : <span className="text-gray-500">{t('Not tracked')}</span>}</td>
                     <td className="px-5 py-3"><div className="flex justify-end gap-2">{p.track_stock && <Button size="sm" variant="outline" onClick={() => setStocking(p)}><PackagePlus className="mr-1 h-3 w-3" />{t('Stock')}</Button>}<Button size="sm" variant="outline" onClick={() => setEditing(p)}><Pencil className="mr-1 h-3 w-3" />{t('Edit')}</Button></div></td>
                   </tr>
                 );

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Activity, BarChart3, Bell, Building2, ChartColumn, ClipboardList, DoorOpen, Dumbbell, Home, Layers, LogOut, Megaphone, QrCode, Settings, ShoppingCart, Tag, UserCog, Users, UsersRound, Utensils, Wallet, X } from 'lucide-react';
+import { Activity, BarChart3, Bell, Building2, CalendarDays, ChartColumn, ClipboardList, Crown, DoorOpen, Dumbbell, Home, Layers, LogOut, Megaphone, QrCode, Settings, ShoppingCart, Tag, UserCog, Users, UsersRound, Utensils, Wallet, X } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { useCapabilities } from '../app/dashboard/CapabilityProvider';
 import { useT } from './I18nProvider';
@@ -11,6 +11,7 @@ export const PLATFORM_ITEMS = [
   { href: '/dashboard', label: 'Dashboard', icon: Activity },
   { href: '/dashboard/users', label: 'User management', icon: UserCog },
   { href: '/dashboard/gyms', label: 'Gym management', icon: Building2 },
+  { href: '/dashboard/premium', label: 'Premium', icon: Crown },
   { href: '/dashboard/food', label: 'Food management', icon: Utensils },
   { href: '/dashboard/exercises', label: 'Exercise management', icon: Dumbbell },
   { href: '/dashboard/notifications', label: 'Notification management', icon: Bell },
@@ -35,6 +36,7 @@ export const GYM_SECTIONS = [
     items: [
       { href: '/dashboard/attendance', label: 'Attendance', icon: DoorOpen, capability: 'members.view' },
       { href: '/dashboard/notices', label: 'Notices', icon: Megaphone, capability: 'members.view' },
+      { href: '/dashboard/events', label: 'Events', icon: CalendarDays, capability: 'members.view' },
       { href: '/dashboard/plans', label: 'Plans', icon: Layers, capability: 'plans.manage' },
       { href: '/dashboard/promotions', label: 'Promotions', icon: Tag, capability: 'payments.record' },
     ],
