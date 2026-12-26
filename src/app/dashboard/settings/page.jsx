@@ -18,7 +18,7 @@ import { useConfirm } from '../../../components/ConfirmProvider';
 const schema = z.object({
   name: z.string().min(1, 'Gym name is required'),
   location: z.string().min(1, 'Location is required'),
-  timezone: z.string().min(1),
+  timezone: z.string().min(1, 'Choose a time zone'),
   logo: z.string().url('Enter a valid logo URL').or(z.literal('')),
   facilities: z.string(),
   hours: z.string(),

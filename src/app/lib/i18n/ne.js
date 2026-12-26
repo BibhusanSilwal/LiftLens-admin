@@ -772,6 +772,7 @@ const ne = {
   'Hours': 'खुल्ने समय',
   'Facilities (comma separated)': 'सुविधाहरू (अल्पविरामले छुट्याएर)',
   'Gym name is required': 'जिमको नाम आवश्यक छ',
+  'Choose a time zone': 'समय क्षेत्र छान्नुहोस्',
   'Location is required': 'स्थान आवश्यक छ',
   'Enter a valid logo URL': 'सही लोगो URL लेख्नुहोस्',
   'Gym profile saved': 'जिम प्रोफाइल सेभ भयो',
