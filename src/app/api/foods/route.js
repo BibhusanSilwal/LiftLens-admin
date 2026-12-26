@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getToken } from "@/app/lib/auth";
+import { badPath, safePath } from "@/app/lib/backend-path";
 
 const BACKEND_URL = (process.env.BACKEND_URL || "http://127.0.0.1:8000/api").replace(/\/+$/, "");
 const API_PREFIX = "/nutrition"; 
@@ -49,15 +50,12 @@ export async function DELETE(request) {
   try {
     const {searchParams} = new URL(request.url)
     const token = await getToken();
-    console.log(token)
     if (!token) return unauthorized();
 
-    const id = searchParams.get("id");
+    const id = safePath(searchParams.get("id"));
+    if (!id) return badPath();
 
-    // Trailing slash FIXED here – this was the main 404 cause
     const url = `${BACKEND_URL}${API_PREFIX}/foods/${id}/`;
-
-    console.log(url)
 
     const res = await fetch(url, {
       method: "DELETE",
@@ -68,9 +66,6 @@ export async function DELETE(request) {
       return NextResponse.json({ success: true });
     }
 
-    // Debug: show Django's real response
-    const text = await res.text();
-    console.log("DELETE failed - Django says:", res.status, text.substring(0, 200));
     return NextResponse.json({ detail: "Failed to delete" }, { status: res.status });
   } catch (error) {
     console.error("DELETE error:", error);

@@ -918,6 +918,7 @@ const ne = {
   'Payment is required: members need a trial or Premium to use the app.': 'भुक्तानी आवश्यक छ: एप चलाउन परीक्षण वा प्रिमियम चाहिन्छ।',
   'Payment is not required right now: everyone can use the app.': 'अहिले भुक्तानी आवश्यक छैन: सबैले एप चलाउन सक्छन्।',
   'View': 'दृश्य',
+  'Added by staff, so their contact, health and emergency details are private. They open here once this member scans the desk QR code or joins with your gym code in the app.': 'कर्मचारीले थपेको सदस्य हुनाले सम्पर्क, स्वास्थ्य र आपतकालीन विवरण निजी छन्। सदस्यले डेस्कको QR कोड स्क्यान गरेपछि वा एपमा जिमको कोडबाट जोडिएपछि यहाँ देखिन्छन्।',
   'Search all accounts by name or email': 'नाम वा इमेलले सबै खाता खोज्नुहोस्',
 };
 

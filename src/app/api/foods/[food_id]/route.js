@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getToken } from "@/app/lib/auth";
+import { badPath, safePath } from "@/app/lib/backend-path";
 
 const BACKEND_URL = (process.env.BACKEND_URL || "http://127.0.0.1:8000/api").replace(/\/+$/, "");
 const API_PREFIX = "/nutrition";
@@ -23,10 +24,13 @@ export async function PATCH(request, context) {
       return NextResponse.json({ detail: "food_id is required" }, { status: 400 });
     }
 
+    const safe = safePath(foodId);
+    if (!safe) return badPath();
+
     const rawBody = await request.text();
     const body = rawBody ? JSON.parse(rawBody) : {};
 
-    const res = await fetch(`${BACKEND_URL}${API_PREFIX}/foods/${foodId}/`, {
+    const res = await fetch(`${BACKEND_URL}${API_PREFIX}/foods/${safe}/`, {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getToken } from "@/app/lib/auth";
+import { safePath } from "@/app/lib/backend-path";
 
 const API_BASE_URL = (process.env.BACKEND_URL || "http://127.0.0.1:8000/api").replace(/\/+$/, "");
 const BACKEND_URL = `${API_BASE_URL}/users/gym/members`;
@@ -40,7 +41,7 @@ export async function POST(request) {
 
 export async function DELETE(request) {
   const { searchParams } = new URL(request.url);
-  const userId = searchParams.get("user_id");
+  const userId = safePath(searchParams.get("user_id"));
   if (!userId) {
     return NextResponse.json({ detail: "User ID is required" }, { status: 400 });
   }

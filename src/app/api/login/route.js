@@ -44,7 +44,6 @@ export async function POST(request) {
       message: response.ok
         ? "Login successful"
         : responseData.detail || responseData.message || "Login failed",
-      token: access,  // Include token for client if needed (but it's in cookie)
       is_admin: is_admin,
       user_type: user_type,
       gym_access: Boolean(gym_access)

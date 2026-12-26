@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getToken } from "@/app/lib/auth";
+import { safePath } from "@/app/lib/backend-path";
 
 const BACKEND_URL = (process.env.BACKEND_URL || "http://127.0.0.1:8000/api").replace(/\/+$/, "");
 
@@ -36,7 +37,7 @@ export async function GET(request) {
       addIfPresent(backendParams, "limit", searchParams.get("limit") || "5");
       addIfPresent(backendParams, "offset", searchParams.get("offset") || "0");
     } else if (scope === "detail") {
-      const exerciseId = searchParams.get("exercise_id");
+      const exerciseId = safePath(searchParams.get("exercise_id"));
       if (!exerciseId) {
         return badRequest("exercise_id is required for detail scope");
       }

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getToken } from "@/app/lib/auth";
+import { badPath, safePath } from "@/app/lib/backend-path";
 
 const BACKEND_URL = (process.env.BACKEND_URL || "http://127.0.0.1:8000/api").replace(/\/+$/, "");
 
@@ -22,6 +23,9 @@ async function proxyExerciseRequest(request, ctx, method) {
       return NextResponse.json({ detail: "exercise_id is required" }, { status: 400 });
     }
 
+    const safe = safePath(exerciseId);
+    if (!safe) return badPath();
+
     const init = {
       method,
       headers: {
@@ -35,7 +39,7 @@ async function proxyExerciseRequest(request, ctx, method) {
       init.body = JSON.stringify(body);
     }
 
-    const res = await fetch(`${BACKEND_URL}/exercises/${exerciseId}/`, init);
+    const res = await fetch(`${BACKEND_URL}/exercises/${safe}/`, init);
     const text = await res.text();
     let data = {};
 

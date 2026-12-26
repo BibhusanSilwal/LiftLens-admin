@@ -6,7 +6,6 @@ const BACKEND_URL = (process.env.BACKEND_URL || "http://127.0.0.1:8000/api").rep
 export async function GET() {
   try {
     const token = await getToken();  // Add await
-    console.log("Token (GET):", token ? `${token.substring(0, 20)}...` : "null");  
     
     if (!token) {
       return NextResponse.json({ detail: "Authentication required" }, { status: 401 });
@@ -30,7 +29,6 @@ export async function GET() {
 export async function POST(request) {
   try {
     const token = await getToken();  // Add await
-    console.log("Token (POST):", token ? `${token.substring(0, 20)}...` : "null");  // Debug log
     
     if (!token) {
       return NextResponse.json({ detail: "Authentication required" }, { status: 401 });

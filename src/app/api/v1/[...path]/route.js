@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getToken } from '@/app/lib/auth';
+import { badPath, safePath } from '@/app/lib/backend-path';
 
 const API_BASE_URL = (process.env.BACKEND_URL || 'http://127.0.0.1:8000/api').replace(/\/+$/, '');
 
@@ -12,7 +13,9 @@ export async function DELETE(request, context) { return proxy(request, context);
 async function proxy(request, context) {
   const token = await getToken();
   const { path } = await context.params;
-  const target = `${API_BASE_URL}/v1/${path.map(encodeURIComponent).join('/')}${new URL(request.url).search}`;
+  const safe = safePath(path);
+  if (!safe) return badPath();
+  const target = `${API_BASE_URL}/v1/${safe}${new URL(request.url).search}`;
   const idempotencyKey = request.headers.get('idempotency-key');
   // Image uploads (logo, gym and event photos) are multipart: pass the bytes and the
   // boundary through untouched. Everything else is JSON.

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useSearchParams } from 'next/navigation';
-import { AlertTriangle, ArrowLeft, CalendarDays, HeartPulse, Mail, Phone, Target, UserRound } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, CalendarDays, HeartPulse, Lock, Mail, Phone, Target, UserRound } from 'lucide-react';
 import { Card, CardContent, CardHeader } from '../../../../components/ui/Card';
 import { Skeleton, SkeletonLines } from '../../../../components/Skeleton';
 import { useT } from '../../../../components/I18nProvider';
@@ -67,6 +67,13 @@ export default function MemberDetailPage() {
         <div className="flex items-start gap-3 rounded-xl border border-white/15 bg-white/5 p-4 text-sm text-gray-300">
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-gray-400" />
           <p>{t('Left the gym on {date}. Their contact, health and emergency details are no longer shared. A running plan stays valid until it ends if they rejoin; refunds are handled at the desk.', { date: formatDate(member.left_at) })}</p>
+        </div>
+      )}
+
+      {member.status !== 'cancelled' && member.details_shared === false && (
+        <div className="flex items-start gap-3 rounded-xl border border-white/15 bg-white/5 p-4 text-sm text-gray-300">
+          <Lock className="mt-0.5 h-5 w-5 shrink-0 text-gray-400" />
+          <p>{t('Added by staff, so their contact, health and emergency details are private. They open here once this member scans the desk QR code or joins with your gym code in the app.')}</p>
         </div>
       )}
 

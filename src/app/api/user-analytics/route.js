@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getToken } from "@/app/lib/auth";
+import { safePath } from "@/app/lib/backend-path";
 
 const BACKEND_URL = (process.env.BACKEND_URL || "http://127.0.0.1:8000/api").replace(/\/+$/, "");
 
@@ -18,7 +19,7 @@ export async function GET(request) {
     }
 
     const { searchParams } = new URL(request.url);
-    const userId = searchParams.get("user_id");
+    const userId = safePath(searchParams.get("user_id"));
     const type = (searchParams.get("type") || "overview").toLowerCase();
 
     if (!userId) {
