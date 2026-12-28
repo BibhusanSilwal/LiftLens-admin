@@ -112,7 +112,7 @@ export function CommandMenu() {
   const onOpenChange = (value) => { setOpen(value); if (!value) setQuery(''); };
 
   if (loading || !role) return null;
-  const sections = navSections(platform, can);
+  const sections = navSections(platform, can, role);
   const actions = gymSide ? ACTIONS.filter((action) => can(action.capability)) : [];
   const shownMembers = searching ? members : [];
 

@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { getCapabilities } from '../lib/api';
 
-// Route prefix -> required capability. Names match backend users/permissions.py.
+// Route prefix -> required capability (a list means any one of them). Names match backend users/permissions.py.
 // '*' means platform admins only. The most specific (longest) prefix wins.
 export const ROUTE_CAPABILITIES = [
   ['/dashboard/users', '*'],
@@ -29,6 +29,7 @@ export const ROUTE_CAPABILITIES = [
   ['/dashboard/analytics', 'analytics.view'],
   ['/dashboard/reports', 'revenue.view'],
   ['/dashboard/staff', 'staff.manage'],
+  ['/dashboard/staff-work', ['staff.attendance.manage', 'leave.approve', 'staff.salary.view', 'staff.salary.manage']],
   ['/dashboard/settings', 'gym.settings'],
   ['/dashboard/settings/join-codes', 'join_codes.manage'],
 ];
@@ -76,7 +77,7 @@ export function CapabilityProvider({ children }) {
 
   const value = useMemo(() => ({
     ...state,
-    can: (capability) => state.capabilities.includes('*') || state.capabilities.includes(capability),
+    can: (capability) => state.capabilities.includes('*') || [capability].flat().some((name) => state.capabilities.includes(name)),
   }), [state]);
 
   useEffect(() => {

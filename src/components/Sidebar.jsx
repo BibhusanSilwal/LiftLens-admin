@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Activity, BarChart3, Bell, Building2, CalendarDays, ChartColumn, ClipboardList, Crown, DoorOpen, Dumbbell, Home, Layers, LogOut, Megaphone, QrCode, Settings, ShoppingCart, Tag, UserCog, Users, UsersRound, Utensils, Wallet, X } from 'lucide-react';
+import { Activity, BarChart3, Bell, Building2, CalendarClock, CalendarDays, ChartColumn, ClipboardList, Clock, Crown, DoorOpen, Dumbbell, Home, Layers, LogOut, Megaphone, QrCode, Settings, ShoppingCart, Tag, UserCog, Users, UsersRound, Utensils, Wallet, X } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { useCapabilities } from '../app/dashboard/CapabilityProvider';
 import { useT } from './I18nProvider';
@@ -20,6 +20,9 @@ export const PLATFORM_ITEMS = [
 ];
 
 // Gym side, ordered by how often the front desk reaches for them.
+// Any one of these opens the page; it shows only the tabs the person may use.
+export const STAFF_WORK = ['staff.attendance.manage', 'leave.approve', 'staff.salary.view', 'staff.salary.manage'];
+
 export const GYM_SECTIONS = [
   {
     title: 'Front desk',
@@ -29,6 +32,7 @@ export const GYM_SECTIONS = [
       { href: '/dashboard/members', label: 'Members', icon: Users, capability: 'members.view' },
       { href: '/dashboard/pos', label: 'Point of sale', icon: ShoppingCart, capability: 'pos.sell' },
       { href: '/dashboard/payments', label: 'Payments', icon: Wallet, capability: 'payments.record' },
+      { href: '/dashboard/my-work', label: 'My work', icon: Clock, roles: ['staff', 'trainer'] },
     ],
   },
   {
@@ -52,6 +56,7 @@ export const GYM_SECTIONS = [
     title: 'Setup',
     items: [
       { href: '/dashboard/staff', label: 'Staff management', icon: UsersRound, capability: 'staff.manage' },
+      { href: '/dashboard/staff-work', label: 'Staff hours and pay', icon: CalendarClock, capability: STAFF_WORK },
       { href: '/dashboard/settings/join-codes', label: 'Join QR', icon: QrCode, capability: 'join_codes.manage' },
       { href: '/dashboard/settings', label: 'Gym settings', icon: Settings, capability: 'gym.settings', exact: true },
     ],
@@ -74,10 +79,10 @@ function NavLink({ item, pathname, onClose, t }) {
 }
 
 /** The nav the signed-in user may see (shared with the command menu). */
-export function navSections(platform, can) {
+export function navSections(platform, can, role) {
   return platform
     ? [{ title: 'Platform admin', items: PLATFORM_ITEMS }]
-    : GYM_SECTIONS.map((section) => ({ ...section, items: section.items.filter((item) => can(item.capability)) })).filter((section) => section.items.length);
+    : GYM_SECTIONS.map((section) => ({ ...section, items: section.items.filter((item) => (item.roles ? item.roles.includes(role) : can(item.capability))) })).filter((section) => section.items.length);
 }
 
 export function Sidebar({ isOpen = false, onClose = () => {} }) {
@@ -88,7 +93,7 @@ export function Sidebar({ isOpen = false, onClose = () => {} }) {
   const logout = async () => { await fetch('/api/logout', { method: 'POST' }); router.replace('/login'); };
   const platform = role === 'platform_admin';
   const accountName = platform ? (user?.full_name || t('Platform admin')) : (activeGym?.name || user?.full_name || '');
-  const sections = navSections(platform, can);
+  const sections = navSections(platform, can, role);
 
   return <>
     <div onClick={onClose} className={cn('fixed inset-0 z-30 bg-black/60 md:hidden', isOpen ? 'block' : 'hidden')} />
