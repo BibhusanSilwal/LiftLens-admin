@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader } from '../../../../components/ui/Card';
 import { DateTimeInput, ErrorNote, FormField, inputClass, Modal, SubmitButton } from '../../../../components/Modal';
 import { Skeleton, SkeletonLines } from '../../../../components/Skeleton';
 import { StandingBadge } from '../../../../components/StandingBadge';
+import { useConfirm } from '../../../../components/ConfirmProvider';
 import { useT } from '../../../../components/I18nProvider';
 import {
   addDays, formatDate, formatDateTime, formatMoney, fromMinor, gymFetch, isoDate, METHOD_LABELS,
@@ -52,7 +53,9 @@ function useSubmit(onDone) {
       toast.success(successMessage); onDone();
     } catch (e) { idempotency.settle(e); setError(e.message); setBusy(false); }
   };
-  return { busy, error, run, setError };
+  // For asking the server again after it refused: a used key would only replay the refusal.
+  const freshKey = () => { idempotency.settle({ status: 400 }); return idempotency.get(); };
+  return { busy, error, run, setError, freshKey };
 }
 
 function Footer({ onClose, busy, label }) {
@@ -179,10 +182,27 @@ function PayDialog({ gymId, sub, credit, onClose, onDone }) {
   const [payment, setPayment] = useState(() => emptyPayment(sub.balance_due.amount_minor));
   const [useCredit, setUseCredit] = useState(false);
   const [giftCard, setGiftCard] = useState('');
-  const { busy, error, run } = useSubmit(onDone);
-  const submit = (event) => run(event, (idempotencyKey) => postJson(gymId, `/subscriptions/${sub.id}/payments`, {
-    payment: paymentBody(payment, t), use_credit: useCredit, gift_card_code: giftCard.trim() || null,
-  }, 'POST', { idempotencyKey }), t('Payment recorded'));
+  const confirm = useConfirm();
+  const { busy, error, run, freshKey } = useSubmit(onDone);
+  const send = (idempotencyKey, allowOpenCheckout = false) => postJson(gymId, `/subscriptions/${sub.id}/payments`, {
+    payment: paymentBody(payment, t), use_credit: useCredit, gift_card_code: giftCard.trim() || null, allow_open_checkout: allowOpenCheckout,
+  }, 'POST', { idempotencyKey });
+  const submit = (event) => run(event, async (idempotencyKey) => {
+    try {
+      return await send(idempotencyKey);
+    } catch (e) {
+      if (e.code !== 'online_payment_open') throw e;
+      const amount = formatMoney({ amount_minor: e.details?.amount_minor });
+      const goAhead = await confirm({
+        title: t('They may be paying online right now'),
+        message: t('This member has an online payment of {amount} open. Ask them to finish or cancel it on their phone first. If you take the money now and the online payment goes through too, what is not owed becomes their store credit.', { amount }),
+        confirmLabel: t('Take payment anyway'),
+        cancelLabel: t('Go back'),
+      });
+      if (!goAhead) throw new Error(t('No payment was taken. An online payment of {amount} is still open.', { amount }));
+      return send(freshKey(), true);
+    }
+  }, t('Payment recorded'));
   return (
     <Modal title={t('Take payment')} description={t('{plan}: {amount} due. Store credit and gift cards are used first; enter only the cash/card part below.', { plan: sub.plan.name, amount: formatMoney(sub.balance_due) })} onClose={onClose} size="max-w-2xl">
       <form onSubmit={submit} className="space-y-4">
