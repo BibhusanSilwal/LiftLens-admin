@@ -34,7 +34,7 @@ function AddStaffDialog({ gymId, onClose, onSaved }) {
       if (newAccount) Object.assign(body, { full_name: values.full_name.trim(), password: values.password });
       const added = await postJson(gymId, '/staff', body);
       toast.success(added.account_created
-        ? t('Account created for {name}. Share the password with them; they sign in here with their email.', { name: added.full_name })
+        ? t('Account created for {name}. We emailed them a link to confirm their address. After that they sign in here with their email and the password you give them.', { name: added.full_name })
         : t('{name} can now sign in to the dashboard.', { name: added.full_name }));
       onSaved();
     } catch (e) {

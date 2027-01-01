@@ -1,12 +1,30 @@
-const { cookies } = require("next/headers")
+import { cookies } from "next/headers"
+import { isFresh, renewSession } from "@/app/lib/session-renewal"
 
-const TOKEN_AGE = 36000
+const TOKEN_AGE = 36000 // 10 hours after signing in, they sign in again
 export const TOKEN_NAME = "auth-token"
 export const TOKEN_REFRESH_NAME = "auth-refresh-token"
 
+/**
+ * The access token for a call to the backend, renewed first when it is about to run out (it lasts
+ * 15 minutes). For route handlers only: renewing sets cookies, which a page or layout can't do,
+ * and the old refresh token stops working. Pages use hasSession().
+ */
 export async function getToken(){
-      const myAuthToken = (await cookies()).get(TOKEN_NAME)
-      return myAuthToken?.value
+      const jar = await cookies()
+      const token = jar.get(TOKEN_NAME)?.value
+      if (isFresh(token)) return token
+      const renewed = await renewSession(jar.get(TOKEN_REFRESH_NAME)?.value)
+      if (!renewed) return token // the backend answers 401 if it really has run out
+      await setToken(renewed.access)
+      await setRefreshToken(renewed.refresh)
+      return renewed.access
+}
+
+/** Is someone signed in? Doesn't renew anything, so it is safe in pages and layouts. */
+export async function hasSession(){
+      const jar = await cookies()
+      return jar.has(TOKEN_NAME) || jar.has(TOKEN_REFRESH_NAME)
 }
 
 export async function getRefreshToken(){
@@ -22,7 +40,7 @@ export async function setToken(authToken){
       httpOnly: true, // Limits client-side JS access
       sameSite: "strict",
       secure: process.env.NODE_ENV === "production",
-      maxAge: TOKEN_AGE // 1 hour
+      maxAge: TOKEN_AGE
     })
 }
 
@@ -34,7 +52,7 @@ export async function setRefreshToken(authRefreshToken){
       httpOnly: true, // Limits client-side JS access
       sameSite: "strict",
       secure: process.env.NODE_ENV === "production",
-      maxAge: TOKEN_AGE // 1 hour
+      maxAge: TOKEN_AGE
     })
 }
 

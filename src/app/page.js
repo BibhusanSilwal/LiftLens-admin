@@ -1,11 +1,11 @@
 import { redirect } from 'next/navigation';
-import { getToken, getUserType } from '@/app/lib/auth';
+import { hasSession, getUserType } from '@/app/lib/auth';
 
 export default async function HomePage() {
-  const token = await getToken();
+  const signedIn = await hasSession();
   const userType = await getUserType();
 
-  if (token) {
+  if (signedIn) {
     if (userType === 'gym') {
       redirect('/dashboard/today');
     } else {

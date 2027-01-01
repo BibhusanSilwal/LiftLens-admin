@@ -1,13 +1,13 @@
 import Link from 'next/link';
-import { getToken, getUserType, getIsAdmin } from '@/app/lib/auth';
+import { hasSession, getUserType, getIsAdmin } from '@/app/lib/auth';
 import DashboardShell from './DashboardShell';
 
 export default async function DashboardLayout({ children }) {
-  const token = await getToken();
+  const signedIn = await hasSession();
   const userType = await getUserType();
   const isAdmin = await getIsAdmin();
 
-  if (!token || (!isAdmin && userType !== 'gym')) {
+  if (!signedIn || (!isAdmin && userType !== 'gym')) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-black px-4">
         <div className="w-full max-w-md rounded-lg border border-red-700 bg-red-950/60 p-6 text-center">

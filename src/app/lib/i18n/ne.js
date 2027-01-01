@@ -735,7 +735,7 @@ const ne = {
   'At least 8 characters. They can change it later.': 'कम्तीमा ८ अक्षर। उहाँले पछि बदल्न सक्नुहुन्छ।',
   'Add to team': 'टोलीमा थप्नुहोस्',
   'No LiftLens account uses this email. Enter their name and a starting password to create one.': 'यो इमेलमा कुनै LiftLens खाता छैन। खाता बनाउन नाम र सुरुको पासवर्ड लेख्नुहोस्।',
-  'Account created for {name}. Share the password with them; they sign in here with their email.': '{name} को खाता बनाइयो। पासवर्ड उहाँलाई दिनुहोस्; उहाँ यहाँ आफ्नो इमेलले साइन इन गर्नुहुन्छ।',
+  'Account created for {name}. We emailed them a link to confirm their address. After that they sign in here with their email and the password you give them.': '{name} को खाता बनाइयो। इमेल पुष्टि गर्ने लिङ्क उहाँलाई पठाइयो। त्यसपछि उहाँ यहाँ आफ्नो इमेल र तपाईंले दिएको पासवर्डले साइन इन गर्नुहुन्छ।',
   '{name} can now sign in to the dashboard.': '{name} अब ड्यासबोर्डमा साइन इन गर्न सक्नुहुन्छ।',
   'Access for {name}': '{name} को अनुमति',
   'Start from a role, then tick extra permissions or untick ones they should not have.': 'भूमिकाबाट सुरु गर्नुहोस्, अनि थप अनुमतिमा टिक लगाउनुहोस् वा नचाहिनेबाट टिक हटाउनुहोस्।',

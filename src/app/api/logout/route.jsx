@@ -1,7 +1,19 @@
-import { deleteToken, TOKEN_NAME, TOKEN_REFRESH_NAME } from "@/app/lib/auth";
+import { deleteToken, getRefreshToken, TOKEN_NAME, TOKEN_REFRESH_NAME } from "@/app/lib/auth";
 import { NextResponse } from "next/server";
 
+const BACKEND_URL = (process.env.BACKEND_URL || "http://127.0.0.1:8000/api").replace(/\/+$/, "")
+
 export async function POST(){
+        // Ends the session on the server too; signing out here must work even if that fails.
+        const refresh = await getRefreshToken();
+        if (refresh) {
+            await fetch(`${BACKEND_URL}/auth/logout/`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ refresh }),
+                signal: AbortSignal.timeout(3000),
+            }).catch(() => {});
+        }
         await deleteToken();
 
         const response = NextResponse.json({}, { status: 200 });
