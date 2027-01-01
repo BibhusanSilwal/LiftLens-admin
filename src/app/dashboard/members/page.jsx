@@ -35,8 +35,10 @@ function AddMemberModal({ gymId, onClose, onAdded }) {
     event.preventDefault();
     setBusy(true); setError('');
     try {
-      await apiFetch(`/api/users/gym/members?gym_id=${gymId}`, { method: 'POST', body: JSON.stringify({ email: email.trim(), status: 'active' }) });
-      toast.success(t('Member added. Sell them a plan from their profile.'));
+      const added = await apiFetch(`/api/users/gym/members?gym_id=${gymId}`, { method: 'POST', body: JSON.stringify({ email: email.trim(), status: 'active' }) });
+      toast.success(added?.status === 'invited'
+        ? t('Invitation sent. They become a member when they accept it in the app.')
+        : t('They are already a member.'));
       onAdded();
     } catch (e) {
       setError(e.message === 'User not found' ? t('No LiftLens account uses this email. Ask them to install the app, or let them scan your join QR code.') : e.message);
@@ -44,11 +46,11 @@ function AddMemberModal({ gymId, onClose, onAdded }) {
     }
   };
   return (
-    <Modal title={t('Add member')} description={t("Add someone who already has a LiftLens account. New people can also join by scanning your gym's QR code.")} onClose={onClose}>
+    <Modal title={t('Invite member')} description={t("Invite someone who has a LiftLens account. They join when they accept in the app, or by scanning your gym's QR code.")} onClose={onClose}>
       <form onSubmit={submit}>
         <FormField label={t("Member's email")}><input type="email" required autoFocus className={inputClass} value={email} onChange={(e) => setEmail(e.target.value)} /></FormField>
         <ErrorNote message={error} />
-        <div className="mt-6 flex justify-end gap-3"><Button type="button" variant="outline" onClick={onClose}>{t('Cancel')}</Button><SubmitButton busy={busy}>{t('Add member')}</SubmitButton></div>
+        <div className="mt-6 flex justify-end gap-3"><Button type="button" variant="outline" onClick={onClose}>{t('Cancel')}</Button><SubmitButton busy={busy}>{t('Send invitation')}</SubmitButton></div>
       </form>
     </Modal>
   );
@@ -109,7 +111,7 @@ function MembersView() {
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div><p className="text-sm text-orange-400">{t('Gym directory')}</p><h1 className="mt-1 text-3xl font-semibold">{t('Members')}</h1><p className="mt-1 text-sm text-gray-400">{t('{count} members', { count: total })}</p></div>
-        {can('members.manage') && <Button onClick={() => setShowAdd(true)} className="bg-orange-500 text-black hover:bg-orange-400"><Plus className="mr-1 h-4 w-4" />{t('Add member')}</Button>}
+        {can('members.manage') && <Button onClick={() => setShowAdd(true)} className="bg-orange-500 text-black hover:bg-orange-400"><Plus className="mr-1 h-4 w-4" />{t('Invite member')}</Button>}
       </div>
 
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">

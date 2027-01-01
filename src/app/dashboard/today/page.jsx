@@ -27,8 +27,8 @@ export default function TodayPage() {
   const actions = [
     can('attendance.manage') && ['/dashboard/check-in', 'Open check-in screen', QrCode],
     can('pos.sell') && ['/dashboard/pos', 'Sell at the desk', ShoppingCart],
-    can('members.manage') && ['/dashboard/members?add=1', 'Add member', UserPlus],
-    ['/dashboard/members?status=expiring', 'Follow up on renewals', ListChecks],
+    can('members.manage') && ['/dashboard/members?add=1', 'Invite member', UserPlus],
+    can('members.view') && ['/dashboard/members?status=expiring', 'Follow up on renewals', ListChecks],
     can('payments.record') && ['/dashboard/members?status=pending', 'Collect payments', Wallet],
     can('notices.manage') && ['/dashboard/notices', 'Post a notice', Megaphone],
     can('plans.manage') && ['/dashboard/plans', 'Manage plans', CreditCard],
