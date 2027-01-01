@@ -55,11 +55,17 @@ export default function LoginPage() {
           },
         });
       } else {
-        // Login failed (invalid creds)
-        toast.error("Login Failed", {
+        // Wrong details, or the right ones before the email is confirmed
+        const notConfirmed = data.code === 'email_not_verified';
+        toast.error(notConfirmed ? "Confirm your email first" : "Login Failed", {
+          duration: notConfirmed ? 10000 : undefined,
           description: (
             <span className="text-white">
-              Please enter correct email or password
+              {notConfirmed
+                ? "Open the link we emailed you, then sign in here. If it ran out, ask your gym owner or LiftLens support for a new one."
+                : response.status === 429 || response.status >= 500
+                  ? data.message
+                  : "Please enter correct email or password"}
             </span>
           ),
           style: {

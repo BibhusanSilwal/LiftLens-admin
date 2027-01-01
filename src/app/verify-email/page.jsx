@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import { CheckCircle2, ExternalLink, Loader2, XCircle } from 'lucide-react';
 
 const VERIFY_URL = '/api/auth/email-verification/verify/';
@@ -18,6 +19,8 @@ export default function VerifyEmailPage() {
   const [status, setStatus] = useState('loading');
   const [message, setMessage] = useState('Verifying your email address...');
   const [token, setToken] = useState('');
+  // What to offer next: 'dashboard' for gym owners and staff, 'app' on a phone, nothing on a computer.
+  const [next, setNext] = useState('');
 
   const appUrl = useMemo(() => {
     if (!token) return '';
@@ -69,8 +72,12 @@ export default function VerifyEmailPage() {
         }
 
         if (!cancelled) {
+          const isPhone = /android|iphone|ipad|ipod/i.test(navigator.userAgent);
+          setNext(data.gym_access ? 'dashboard' : isPhone ? 'app' : '');
           setStatus('success');
-          setMessage('Your email has been verified successfully.');
+          setMessage(data.gym_access
+            ? 'Your email is confirmed. You can sign in to the dashboard now.'
+            : 'Your email is confirmed. Open the LiftLens app on your phone to continue.');
         }
       } catch (error) {
         if (!cancelled) {
@@ -87,7 +94,8 @@ export default function VerifyEmailPage() {
   }, []);
 
   useEffect(() => {
-    if (status !== 'success' || !appUrl) return;
+    // On a computer, stay here instead of ending on a store page.
+    if (status !== 'success' || next !== 'app' || !appUrl) return;
 
     const fallbackTimer = window.setTimeout(() => {
       if (!document.hidden) window.location.assign(PLAY_STORE_URL);
@@ -101,7 +109,7 @@ export default function VerifyEmailPage() {
       window.clearTimeout(fallbackTimer);
       document.removeEventListener('visibilitychange', clearFallback);
     };
-  }, [status, appUrl]);
+  }, [status, appUrl, next]);
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-black px-4 text-white">
@@ -113,7 +121,15 @@ export default function VerifyEmailPage() {
           {status === 'loading' ? 'Verifying email' : status === 'success' ? 'Email verified' : 'Verification failed'}
         </h1>
         <p className="mt-3 text-zinc-400">{message}</p>
-        {status === 'success' && (
+        {status === 'success' && next === 'dashboard' && (
+          <Link
+            href="/login"
+            className="mt-6 inline-flex items-center rounded-lg bg-orange-600 px-4 py-3 font-medium transition hover:bg-orange-500"
+          >
+            Go to sign in
+          </Link>
+        )}
+        {status === 'success' && next === 'app' && (
           <button
             type="button"
             onClick={openApp}

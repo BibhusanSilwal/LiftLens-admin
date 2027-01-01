@@ -41,6 +41,7 @@ export async function POST(request) {
   const nextResponse = NextResponse.json(
     {
       success: response.ok,
+      code: response.ok ? undefined : responseData.code || undefined,
       message: response.ok
         ? "Login successful"
         : responseData.detail || responseData.message || "Login failed",
@@ -48,7 +49,7 @@ export async function POST(request) {
       user_type: user_type,
       gym_access: Boolean(gym_access)
     },
-    { status: response.ok ? 200 : 401 }
+    { status: response.ok ? 200 : response.status === 429 || response.status >= 500 ? response.status : 401 }
   )
   if (response.ok && access) {
     // Persist the session cookies before returning the successful login response.

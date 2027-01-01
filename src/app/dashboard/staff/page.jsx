@@ -35,7 +35,9 @@ function AddStaffDialog({ gymId, onClose, onSaved }) {
       const added = await postJson(gymId, '/staff', body);
       toast.success(added.account_created
         ? t('Account created for {name}. We emailed them a link to confirm their address. After that they sign in here with their email and the password you give them.', { name: added.full_name })
-        : t('{name} can now sign in to the dashboard.', { name: added.full_name }));
+        : added.waiting_for_email
+          ? t('{name} is on the team. We emailed them a link to confirm their address before they sign in.', { name: added.full_name })
+          : t('{name} can now sign in to the dashboard.', { name: added.full_name }));
       onSaved();
     } catch (e) {
       if (e.code === 'account_required') { setNewAccount(true); setError(t('No LiftLens account uses this email. Enter their name and a starting password to create one.')); }
@@ -127,6 +129,7 @@ export default function StaffPage() {
   const [error, setError] = useState('');
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState(null);
+  const [sending, setSending] = useState(null);
   const [version, setVersion] = useState(0);
   const reload = () => { setData(null); setVersion((v) => v + 1); };
 
@@ -150,6 +153,17 @@ export default function StaffPage() {
       toast.success(person.is_active ? t('{name} disabled', { name: person.full_name }) : t('{name} enabled', { name: person.full_name }));
       reload();
     } catch (e) { toast.error(e.message); }
+  };
+
+  const sendLink = async (person) => {
+    setSending(person.id);
+    try {
+      await postJson(gymId, `/staff/${person.id}/resend-link`, {});
+      toast.success(t('Link sent to {email}. It works for 30 minutes.', { email: person.email }));
+    } catch (e) {
+      toast.error(e.message);
+      if (e.code === 'already_confirmed') reload();
+    } finally { setSending(null); }
   };
 
   const remove = async (person) => {
@@ -185,7 +199,11 @@ export default function StaffPage() {
                 <tr key={person.id} className={person.is_active ? '' : 'opacity-60'}>
                   <td className="px-5 py-3"><p className="font-medium">{person.full_name}</p><p className="text-xs text-gray-500">{person.email}</p></td>
                   <td className="px-5 py-3">{t(ROLE_LABEL[person.role] || person.role)}{person.customised && <span className="ml-2 rounded-full bg-orange-500/15 px-2 py-0.5 text-xs text-orange-300">{t('custom access')}</span>}</td>
-                  <td className="px-5 py-3">{person.is_active ? <span className="rounded-full bg-green-500/15 px-2 py-0.5 text-xs text-green-300">{t('Active')}</span> : <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs text-gray-400">{t('Disabled')}</span>}</td>
+                  <td className="px-5 py-3">{!person.is_active ? <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs text-gray-400">{t('Disabled')}</span> : person.waiting_for_email ? <span className="whitespace-nowrap rounded-full bg-amber-500/15 px-2 py-0.5 text-xs text-amber-300" title={t('They can sign in once they open the link in our email.')}>{t('Waiting for email')}</span> : <span className="rounded-full bg-green-500/15 px-2 py-0.5 text-xs text-green-300">{t('Active')}</span>}
+                    {person.is_active && person.waiting_for_email && (
+                      <button type="button" disabled={sending === person.id} onClick={() => sendLink(person)} className="block whitespace-nowrap py-2 text-xs text-orange-300 underline underline-offset-2 hover:text-orange-200 disabled:opacity-50">{t('Send link again')}</button>
+                    )}
+                  </td>
                   <td className="px-5 py-3 text-gray-400">{formatDate(person.invited_at)}</td>
                   <td className="px-5 py-3">
                     <div className="flex justify-end gap-2">
